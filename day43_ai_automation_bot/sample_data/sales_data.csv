@@ -1,0 +1,11 @@
+date,region,product,units,revenue
+2026-12-01,North,AI Suite Pro,14,42000
+2026-12-02,South,ML API Plan,22,55000
+2026-12-03,West,Chatbot Starter,31,46500
+2026-12-04,East,AI Suite Pro,18,54000
+2026-12-05,North,Automation Bot,9,31500
+2026-12-06,South,Chatbot Starter,27,40500
+2026-12-07,West,ML API Plan,19,47500
+2026-12-08,East,Automation Bot,12,42000
+2026-12-09,North,ML API Plan,25,62500
+2026-12-10,South,AI Suite Pro,16,48000

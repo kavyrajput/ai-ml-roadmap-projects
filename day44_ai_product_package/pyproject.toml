@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-suite-product"
+version = "1.0.0"
+description = "Packaged AI & ML Product Suite (Day 44 Capstone Package)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.26.0",
+    "scikit-learn>=1.5.0",
+    "joblib>=1.4.0",
+]
+
+[project.scripts]
+ai-suite-demo = "ai_suite.cli:main"

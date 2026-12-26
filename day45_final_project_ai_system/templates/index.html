@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus AI Command Center — Day 45 Final Project</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">NX</div>
+        <div>
+          <strong>Nexus AI</strong>
+          <span>Day 45 Capstone</span>
+        </div>
+      </div>
+
+      <nav class="menu" id="menu">
+        <button class="m-btn active" data-view="overview">📊 Command Overview</button>
+        <button class="m-btn" data-view="chatbot">🤖 Nova AI Chatbot</button>
+        <button class="m-btn" data-view="house">🏡 House Price ML</button>
+        <button class="m-btn" data-view="student">🎓 Student Predictor</button>
+        <button class="m-btn" data-view="spam">🛡️ Spam NLP Shield</button>
+        <button class="m-btn" data-view="sentiment">💬 Sentiment Analyzer</button>
+        <button class="m-btn" data-view="automation">⚡ Automation Hub</button>
+        <button class="m-btn" data-view="api">🔌 REST API Docs</button>
+      </nav>
+
+      <div class="deploy-box">
+        <span class="dot-live"></span>
+        <div>
+          <strong>System Online</strong>
+          <small>5 AI Engines • Local Ready</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Command Overview</h1>
+          <p id="pageSub">Unified production AI &amp; ML system integrating Days 35–45</p>
+        </div>
+        <div class="top-badges">
+          <span class="chip green">v1.0.0 Deployed</span>
+          <span class="chip">House R² {{ (metrics.house_price_r2*100)|round(1) }}%</span>
+          <span class="chip">Spam Acc {{ (metrics.spam_detector_accuracy*100)|round(1) }}%</span>
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="view active" id="v-overview">
+        <div class="kpi-grid">
+          <div class="kpi-card"><span>Total Inferences</span><strong id="k-total">0</strong><small class="up">Live session counter</small></div>
+          <div class="kpi-card"><span>Chatbot Queries</span><strong id="k-chats">0</strong><small>TF-IDF + Cosine NLP</small></div>
+          <div class="kpi-card"><span>ML Predictions</span><strong id="k-preds">0</strong><small>House, Student, Spam, Sent.</small></div>
+          <div class="kpi-card"><span>Automations Run</span><strong id="k-auto">0</strong><small>Digest &amp; Bot workflows</small></div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <h3>Model Performance Benchmarks</h3>
+            <p class="sub">Real test-set validation scores from bundled scikit-learn models</p>
+            <svg viewBox="0 0 460 190" class="chart-svg">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient>
+                <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+                <linearGradient id="g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient>
+              </defs>
+              <text x="10" y="34" fill="#cbd5e1" font-size="13" font-weight="600">House Price (R²)</text>
+              <rect x="155" y="20" width="240" height="18" rx="9" fill="#1e293b"/>
+              <rect x="155" y="20" width="{{ (metrics.house_price_r2 * 240)|round }}" height="18" rx="9" fill="url(#g1)"/>
+              <text x="405" y="34" fill="#67e8f9" font-size="13" font-weight="700">{{ (metrics.house_price_r2*100)|round(1) }}%</text>
+
+              <text x="10" y="92" fill="#cbd5e1" font-size="13" font-weight="600">Student Pass/Fail</text>
+              <rect x="155" y="78" width="240" height="18" rx="9" fill="#1e293b"/>
+              <rect x="155" y="78" width="{{ (metrics.student_result_accuracy * 240)|round }}" height="18" rx="9" fill="url(#g2)"/>
+              <text x="405" y="92" fill="#34d399" font-size="13" font-weight="700">{{ (metrics.student_result_accuracy*100)|round(1) }}%</text>
+
+              <text x="10" y="150" fill="#cbd5e1" font-size="13" font-weight="600">Spam Detector</text>
+              <rect x="155" y="136" width="240" height="18" rx="9" fill="#1e293b"/>
+              <rect x="155" y="136" width="{{ (metrics.spam_detector_accuracy * 240)|round }}" height="18" rx="9" fill="url(#g3)"/>
+              <text x="405" y="150" fill="#fbbf24" font-size="13" font-weight="700">{{ (metrics.spam_detector_accuracy*100)|round(1) }}%</text>
+            </svg>
+          </div>
+
+          <div class="card">
+            <h3>Live Activity Feed</h3>
+            <p class="sub">Real-time events across all Nexus AI modules</p>
+            <div class="feed" id="feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHATBOT -->
+      <section class="view" id="v-chatbot">
+        <div class="card chat-card">
+          <div class="chat-log" id="chatLog">
+            <div class="cmsg bot"><strong>Nova:</strong> Welcome to the Day 45 Nexus AI Command Center! Ask me about ML, Flask, GitHub, deployment, or math (`125 * 24`).</div>
+          </div>
+          <form class="chat-form" id="chatForm">
+            <input id="chatInput" placeholder="Message Nova AI..." autocomplete="off" />
+            <button class="btn">Send ➤</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- HOUSE -->
+      <section class="view" id="v-house">
+        <div class="split">
+          <div class="card">
+            <h3>Property Parameters</h3>
+            <div class="form-grid">
+              <label>Area (sq.ft)<input type="number" id="h_sqft" value="1800" /></label>
+              <label>Bedrooms<input type="number" id="h_beds" value="3" min="1" max="6" /></label>
+              <label>Bathrooms<input type="number" id="h_baths" value="2" min="1" max="5" /></label>
+              <label>Age (years)<input type="number" id="h_age" value="4" min="0" max="40" /></label>
+            </div>
+            <label>Location Score (1–10)<input type="number" id="h_loc" value="8.5" step="0.5" min="1" max="10" /></label>
+            <button class="btn mt12" onclick="runHouse()">Estimate Price</button>
+          </div>
+          <div class="card center-box" id="res-house">
+            <span class="sub">Prediction appears here</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENT -->
+      <section class="view" id="v-student">
+        <div class="split">
+          <div class="card">
+            <h3>Student Metrics</h3>
+            <div class="form-grid">
+              <label>Study Hours/Day<input type="number" id="s_hours" value="6.5" step="0.5" /></label>
+              <label>Attendance (%)<input type="number" id="s_att" value="88" /></label>
+              <label>Previous Score (%)<input type="number" id="s_prev" value="76" /></label>
+              <label>Assignments (0–10)<input type="number" id="s_asg" value="8" /></label>
+            </div>
+            <button class="btn mt12" onclick="runStudent()">Predict Outcome</button>
+          </div>
+          <div class="card center-box" id="res-student">
+            <span class="sub">Prediction appears here</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPAM -->
+      <section class="view" id="v-spam">
+        <div class="split">
+          <div class="card">
+            <h3>Scan Email / SMS</h3>
+            <textarea id="sp_text">Congratulations! You won a FREE lottery cash prize claim urgent link now!</textarea>
+            <button class="btn mt12" onclick="runSpam()">Analyze with NLP</button>
+          </div>
+          <div class="card center-box" id="res-spam">
+            <span class="sub">Spam risk assessment appears here</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SENTIMENT -->
+      <section class="view" id="v-sentiment">
+        <div class="split">
+          <div class="card">
+            <h3>Analyze Text Sentiment</h3>
+            <textarea id="se_text">This final AI project is awesome, fast, super clean, and really helpful!</textarea>
+            <button class="btn mt12" onclick="runSentiment()">Analyze Sentiment</button>
+          </div>
+          <div class="card center-box" id="res-sentiment">
+            <span class="sub">Polarity score &amp; detected keywords appear here</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTOMATION -->
+      <section class="view" id="v-automation">
+        <div class="card">
+          <h3>Run Executive Automation Digest</h3>
+          <p class="sub">Executes the Day 43 CSV analyzer, batch text scanner &amp; file classifier in one click.</p>
+          <button class="btn" onclick="runDigest()">Run Automation Bot Now ⚡</button>
+          <pre id="digestOut" class="mt12">Click the button above to trigger the automated digest.</pre>
+        </div>
+      </section>
+
+      <!-- API DOCS -->
+      <section class="view" id="v-api">
+        <div class="card">
+          <h3>Available REST Endpoints</h3>
+          <div class="api-table">
+            <div><span class="mget">GET</span> <code>/api/overview</code> — Health, metrics, counters &amp; activity</div>
+            <div><span class="mpost">POST</span> <code>/api/chat</code> — <code>{"message": "what is ML?"}</code></div>
+            <div><span class="mpost">POST</span> <code>/api/predict/house</code> — <code>{"sqft":1800,"bedrooms":3,"bathrooms":2,"age":4,"location_score":8.5}</code></div>
+            <div><span class="mpost">POST</span> <code>/api/predict/student</code> — <code>{"study_hours":6.5,"attendance":88,"prev_score":76,"assignments":8}</code></div>
+            <div><span class="mpost">POST</span> <code>/api/predict/spam</code> — <code>{"text":"Free lottery prize!"}</code></div>
+            <div><span class="mpost">POST</span> <code>/api/analyze/sentiment</code> — <code>{"text":"Awesome AI app!"}</code></div>
+            <div><span class="mpost">POST</span> <code>/api/automation/digest</code> — Triggers automated digest</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

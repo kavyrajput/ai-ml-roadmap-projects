@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 36 — Flask Basics Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <div class="brand">⚡ FlaskLab <span>Day 36</span></div>
+      <div class="nav-links">
+        <a href="/" class="active">Dashboard</a>
+        <a href="/about">Concepts</a>
+        <a href="/api/info" target="_blank">JSON Info</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <span class="pill">● Flask Verified &amp; Running</span>
+      <h1>Python Web Framework Basics</h1>
+      <p>Interactive demo showing Flask installation verification, dynamic routes, Jinja2 templates, POST forms, and JSON APIs.</p>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card"><span>Flask Version</span><strong>v{{ info.flask_version }}</strong></div>
+      <div class="stat-card"><span>Python Version</span><strong>{{ info.python_version }}</strong></div>
+      <div class="stat-card"><span>Platform</span><strong>{{ info.os }}</strong></div>
+      <div class="stat-card"><span>Server Time</span><strong class="mono">{{ info.server_time }}</strong></div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Try Dynamic Route &amp; JSON Tester</h2>
+        <p class="sub">Test <code>GET /hello/&lt;name&gt;</code> live directly from the UI.</p>
+        <div class="inline-form">
+          <input type="text" id="nameInput" placeholder="Enter your name (e.g. Aarav)" value="Developer" />
+          <button onclick="testHello()">Call Route</button>
+          <button class="ghost" onclick="testInfo()">GET /api/info</button>
+        </div>
+        <pre id="apiOutput">{ "hint": "Click a button above to test a live Flask endpoint!" }</pre>
+      </div>
+
+      <div class="card">
+        <h2>Live Flask POST Guestbook</h2>
+        <p class="sub">Submits JSON via <code>POST /api/notes</code> and updates dynamically.</p>
+        <form id="noteForm" class="stack-form">
+          <input type="text" id="authorInput" placeholder="Your name" required />
+          <input type="text" id="messageInput" placeholder="Write a note about Flask..." required />
+          <button type="submit">Save Note (POST)</button>
+        </form>
+        <div class="notes-list" id="notesList">
+          {% for n in notes %}
+            <div class="note-item">
+              <div class="note-head"><strong>{{ n.author }}</strong><span>{{ n.time }}</span></div>
+              <p>{{ n.message }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="card mt">
+      <h2>Available Routes Map</h2>
+      <div class="routes-grid">
+        <a class="route-pill" href="/"><span>GET</span> <code>/</code> Dashboard HTML</a>
+        <a class="route-pill" href="/about"><span>GET</span> <code>/about</code> Concepts Page</a>
+        <a class="route-pill" href="/hello/World" target="_blank"><span>GET</span> <code>/hello/&lt;name&gt;</code> Dynamic JSON</a>
+        <a class="route-pill" href="/api/info" target="_blank"><span>GET</span> <code>/api/info</code> System JSON</a>
+        <a class="route-pill" href="/api/notes" target="_blank"><span>GET/POST</span> <code>/api/notes</code> Notes API</a>
+        <div class="route-pill"><span>POST</span> <code>/api/echo</code> JSON Echo</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const out = document.getElementById("apiOutput");
+    async function testHello() {
+      const name = encodeURIComponent(document.getElementById("nameInput").value.trim() || "Guest");
+      const res = await fetch(`/hello/${name}`);
+      out.textContent = JSON.stringify(await res.json(), null, 2);
+    }
+    async function testInfo() {
+      const res = await fetch("/api/info");
+      out.textContent = JSON.stringify(await res.json(), null, 2);
+    }
+    document.getElementById("noteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const author = document.getElementById("authorInput").value.trim();
+      const message = document.getElementById("messageInput").value.trim();
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author, message }),
+      });
+      const data = await res.json();
+      if (data.saved) {
+        const list = document.getElementById("notesList");
+        const el = document.createElement("div");
+        el.className = "note-item";
+        el.innerHTML = `<div class="note-head"><strong>${data.entry.author}</strong><span>${data.entry.time}</span></div><p>${data.entry.message}</p>`;
+        list.prepend(el);
+        e.target.reset();
+      }
+    });
+  </script>
+</body>
+</html>

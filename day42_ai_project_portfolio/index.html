@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 42 — AI & ML Developer Portfolio</title>
+  <style>
+    :root { --bg: #050814; --card: rgba(15,23,42,0.78); --border: rgba(148,163,184,0.16); --text: #f8fafc; --muted: #94a3b8; --a1: #6366f1; --a2: #06b6d4; --a3: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(99,102,241,0.22), transparent 38%),
+        radial-gradient(circle at 90% 18%, rgba(6,182,212,0.16), transparent 34%),
+        var(--bg);
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(5,8,20,0.82); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; height: 68px; }
+    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .logo span { color: var(--a2); }
+    .nav-links { display: flex; gap: 22px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .nav-links a:hover { color: #fff; }
+    .hero { padding: 78px 0 58px; text-align: center; }
+    .pill { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(99,102,241,0.16); border: 1px solid rgba(99,102,241,0.4); color: #a5b4fc; font-size: 0.78rem; font-weight: 700; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(2.3rem, 5.2vw, 3.8rem); line-height: 1.1; margin-bottom: 16px; letter-spacing: -0.03em; }
+    .grad { background: linear-gradient(135deg, #818cf8, #22d3ee, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 28px; font-size: 1.05rem; line-height: 1.65; }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn { padding: 12px 24px; border-radius: 12px; font-weight: 700; text-decoration: none; font-size: 0.92rem; border: none; cursor: pointer; background: linear-gradient(135deg, var(--a1), var(--a2)); color: #fff; }
+    .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0 64px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center; }
+    .stat strong { font-size: 2rem; display: block; color: #38bdf8; }
+    .stat span { color: var(--muted); font-size: 0.84rem; }
+    section { padding: 36px 0 58px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+    .sec-head h2 { font-size: 1.9rem; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+    .f-btn.active { background: var(--a1); border-color: var(--a1); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .proj {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+      transition: transform 0.2s, border-color 0.2s; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .proj:hover { transform: translateY(-4px); border-color: var(--a1); }
+    .proj .cat { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #67e8f9; font-weight: 700; }
+    .proj h3 { margin: 8px 0; font-size: 1.2rem; }
+    .proj p { color: var(--muted); font-size: 0.88rem; line-height: 1.55; margin-bottom: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tags span { font-size: 0.73rem; background: rgba(148,163,184,0.14); padding: 4px 9px; border-radius: 6px; color: #e2e8f0; }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .skill-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .skill-card h4 { margin-bottom: 10px; color: #a5b4fc; }
+    .bar { height: 8px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; margin-top: 6px; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 90; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #0f172a; border: 1px solid var(--border); border-radius: 18px; max-width: 560px; width: 100%; padding: 26px; }
+    .modal h3 { font-size: 1.4rem; margin-bottom: 10px; }
+    .modal p { color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    footer { text-align: center; padding: 34px 0 46px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">AI<span>.Portfolio</span></div>
+      <div class="nav-links">
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="pill">DAY 42 • AI PROJECT PORTFOLIO REPOSITORY</span>
+      <h1>Building Intelligent <span class="grad">AI &amp; ML Systems</span> That Ship</h1>
+      <p>Showcase portfolio completing the 45-Day AI &amp; Machine Learning Roadmap — from classical ML and NLP chatbots to REST APIs, automation bots, Streamlit apps, and full-stack deployments.</p>
+      <div class="cta-row">
+        <a class="btn" href="#projects">Explore AI Projects</a>
+        <button class="btn ghost" onclick="openContact()">Get In Touch</button>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><strong>45</strong><span>Roadmap Days Completed</span></div>
+      <div class="stat"><strong>11+</strong><span>End-to-End Shipped Apps</span></div>
+      <div class="stat"><strong>95%+</strong><span>Average Model Accuracy</span></div>
+      <div class="stat"><strong>100%</strong><span>Open &amp; Reproducible Code</span></div>
+    </div>
+
+    <section id="projects">
+      <div class="sec-head">
+        <h2>Featured AI Projects</h2>
+        <div class="filters" id="filters">
+          <button class="f-btn active" data-f="all">All</button>
+          <button class="f-btn" data-f="ml">ML &amp; API</button>
+          <button class="f-btn" data-f="nlp">NLP &amp; Chatbot</button>
+          <button class="f-btn" data-f="web">Web &amp; Deploy</button>
+          <button class="f-btn" data-f="auto">Automation</button>
+        </div>
+      </div>
+      <div class="grid" id="projGrid"></div>
+    </section>
+
+    <section id="skills">
+      <div class="sec-head"><h2>Core Technical Stack</h2></div>
+      <div class="skills-grid">
+        <div class="skill-card"><h4>Python &amp; Data Science</h4><small>NumPy, Pandas, SciPy, Joblib</small><div class="bar"><i style="width:92%"></i></div></div>
+        <div class="skill-card"><h4>Machine Learning &amp; NLP</h4><small>Scikit-Learn, TF-IDF, Random Forest</small><div class="bar"><i style="width:88%"></i></div></div>
+        <div class="skill-card"><h4>Web &amp; REST APIs</h4><small>Flask, HTML/CSS/JS, JSON APIs</small><div class="bar"><i style="width:90%"></i></div></div>
+        <div class="skill-card"><h4>MLOps &amp; Deployment</h4><small>Streamlit, GitHub Actions, Docker</small><div class="bar"><i style="width:85%"></i></div></div>
+      </div>
+    </section>
+
+    <section id="contact" style="text-align:center;">
+      <div class="stat" style="padding:36px;">
+        <h2 style="margin-bottom:10px;">Let's Build Something Intelligent</h2>
+        <p style="color:var(--muted);margin-bottom:18px;">Customize this portfolio with your name, GitHub link, and LinkedIn profile for job applications.</p>
+        <button class="btn" onclick="openContact()">Open Contact Card</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <footer>Day 42 AI Project Portfolio • Part of the 45-Day AI &amp; Machine Learning Roadmap Suite</footer>
+
+  <script>
+    const projects = [
+      { title: "Nova AI Chatbot", day: "Day 35", cat: "nlp", desc: "TF-IDF & Cosine Similarity intent classifier with sleek dark/light web chat UI and CLI mode.", tags: ["Python", "NLP", "Flask", "TF-IDF"], cmd: "python day35_simple_ai_chatbot/app.py" },
+      { title: "Flask Web Lab", day: "Day 36", cat: "web", desc: "Interactive Flask framework hub showcasing dynamic routing, Jinja templates, POST forms & JSON APIs.", tags: ["Flask", "Jinja2", "REST"], cmd: "python day36_flask_basics/app.py" },
+      { title: "ML Prediction REST API", day: "Day 37", cat: "ml", desc: "Multi-model REST API serving House Price, Student Pass/Fail & Spam Detection with live API Explorer.", tags: ["Scikit-Learn", "REST API", "Joblib"], cmd: "python day37_ml_prediction_api/app.py" },
+      { title: "Glassmorphic AI UI Kit", day: "Day 38", cat: "web", desc: "Standalone HTML/CSS/JS frontend template with theme switcher, responsive forms, and live simulator.", tags: ["HTML5", "CSS3", "JavaScript"], cmd: "Open day38_frontend_html_ui/index.html" },
+      { title: "Smart AI Predictor Web App", day: "Day 39", cat: "ml", desc: "Full-stack prediction interface wired to trained ML models with confidence bars and inference history.", tags: ["Full-Stack", "Flask", "ML"], cmd: "python day39_ai_web_app/app.py" },
+      { title: "Streamlit AI Cloud Suite", day: "Day 40", cat: "web", desc: "Cloud-ready multi-page Streamlit dashboard featuring live sliders, analytics charts & custom dark theme.", tags: ["Streamlit", "Deployment", "Pandas"], cmd: "streamlit run day40_streamlit_deployment/app.py" },
+      { title: "AI Automation Bot", day: "Day 43", cat: "auto", desc: "Automated file organizer, CSV report analyzer & batch text scanner controlled from a web dashboard.", tags: ["Automation", "Python", "NLP"], cmd: "python day43_ai_automation_bot/app.py" },
+      { title: "Packaged AI Product", day: "Day 44", cat: "ml", desc: "Installable Python package with pyproject.toml, unit tests, modular core & Dockerfile.", tags: ["Packaging", "PyProject", "Docker"], cmd: "python day44_ai_product_package/run_product.py" },
+      { title: "Nexus AI Command Center", day: "Day 45", cat: "web", desc: "Flagship deployed AI capstone unifying every model, chatbot, automation engine, analytics & REST API.", tags: ["Capstone", "Docker", "Full-Stack"], cmd: "python day45_final_project_ai_system/app.py" }
+    ];
+
+    const grid = document.getElementById("projGrid");
+    const modalBg = document.getElementById("modalBg");
+    const modalContent = document.getElementById("modalContent");
+
+    function render(filter = "all") {
+      grid.innerHTML = "";
+      projects.filter(p => filter === "all" || p.cat === filter).forEach(p => {
+        const el = document.createElement("div");
+        el.className = "proj";
+        el.innerHTML = `
+          <div>
+            <span class="cat">${p.day}</span>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join("")}</div>`;
+        el.onclick = () => {
+          modalContent.innerHTML = `
+            <span class="pill">${p.day}</span>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+            <pre style="background:#020617;padding:12px;border-radius:10px;color:#67e8f9;font-size:0.83rem;margin-bottom:14px;overflow-x:auto;">${p.cmd}</pre>
+            <button class="btn" onclick="modalBg.classList.remove('open')">Close</button>`;
+          modalBg.classList.add("open");
+        };
+        grid.appendChild(el);
+      });
+    }
+    render();
+
+    document.getElementById("filters").onclick = (e) => {
+      const btn = e.target.closest(".f-btn");
+      if (!btn) return;
+      document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render(btn.dataset.f);
+    };
+
+    function openContact() {
+      modalContent.innerHTML = `
+        <h3>Contact Information</h3>
+        <p>Edit this template inside <code>day42_ai_project_portfolio/index.html</code> with your personal links.</p>
+        <p><strong>Email:</strong> you@example.com<br><strong>GitHub:</strong> github.com/your-username<br><strong>LinkedIn:</strong> linkedin.com/in/your-profile</p>
+        <button class="btn" onclick="modalBg.classList.remove('open')">Close</button>`;
+      modalBg.classList.add("open");
+    }
+  </script>
+</body>
+</html>

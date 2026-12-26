@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 41 — GitHub Version Control Studio</title>
+  <style>
+    :root { --bg: #070b14; --card: #0f172a; --surface: #020617; --border: rgba(148,163,184,0.16); --text: #f1f5f9; --muted: #94a3b8; --accent: #10b981; --accent2: #6366f1; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at 80% 0%, rgba(16,185,129,0.16), transparent 40%), var(--bg); color: var(--text); padding: 30px 20px 60px; }
+    .container { max-width: 1060px; margin: 0 auto; }
+    .pill { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.4); margin-bottom: 10px; }
+    h1 { font-size: 2.1rem; margin-bottom: 8px; }
+    p.sub { color: var(--muted); margin-bottom: 26px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 5px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-family: Consolas, monospace; font-size: 0.82rem; color: #6ee7b7; overflow-x: auto; line-height: 1.65; }
+    button { margin-top: 12px; padding: 10px 18px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 700; cursor: pointer; }
+    .flow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .step { flex: 1; min-width: 170px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .step strong { color: #34d399; display: block; margin-bottom: 4px; font-size: 0.85rem; }
+    .step span { color: var(--muted); font-size: 0.8rem; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="pill">DAY 41 • GIT &amp; GITHUB VERSION CONTROL</span>
+    <h1>GitHub Upload Command Studio</h1>
+    <p class="sub">Enter your GitHub username &amp; repo name to generate ready-to-run commands with CI/CD &amp; clean <code>.gitignore</code> included.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Repository Settings</h2>
+        <label>GitHub Username</label>
+        <input id="user" value="your-username" />
+        <label>Repository Name</label>
+        <input id="repo" value="ai-ml-roadmap-projects" />
+        <label>Commit Message</label>
+        <input id="msg" value="feat: complete AI & ML roadmap days 35-45" />
+        <label>Default Branch</label>
+        <input id="branch" value="main" />
+        <button onclick="copyCmds()" id="copyBtn">Copy All Commands</button>
+      </div>
+      <div class="card">
+        <h2>Generated Push Commands</h2>
+        <pre id="out"></pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>Visual Git Lifecycle</h2>
+      <div class="flow">
+        <div class="step"><strong>1. Working Tree</strong><span>Edit Python, HTML, ML models &amp; tests locally</span></div>
+        <div class="step"><strong>2. Staging (git add)</strong><span>Pick clean changes (.gitignore skips cache/venv)</span></div>
+        <div class="step"><strong>3. Commit</strong><span>Save snapshot with clear message</span></div>
+        <div class="step"><strong>4. Push &amp; CI</strong><span>Upload to GitHub; Actions auto-runs tests</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const out = document.getElementById("out");
+    function render() {
+      const u = user.value.trim() || "your-username";
+      const r = repo.value.trim() || "ai-ml-roadmap-projects";
+      const m = msg.value.trim() || "Initial commit";
+      const b = branch.value.trim() || "main";
+      out.textContent =
+`git init
+git add .
+git commit -m "${m}"
+git branch -M ${b}
+git remote add origin https://github.com/${u}/${r}.git
+git push -u origin ${b}`;
+    }
+    [user, repo, msg, branch].forEach(el => el.addEventListener("input", render));
+    render();
+    function copyCmds() {
+      navigator.clipboard?.writeText(out.textContent).catch(() => {});
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => copyBtn.textContent = "Copy All Commands", 1600);
+    }
+  </script>
+</body>
+</html>

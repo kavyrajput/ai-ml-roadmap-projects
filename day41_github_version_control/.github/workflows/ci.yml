@@ -1,0 +1,31 @@
+name: AI & ML CI Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run ML API Tests (Day 37)
+        run: python day37_ml_prediction_api/test_api.py
+
+      - name: Run Package Tests (Day 44)
+        run: python day44_ai_product_package/tests/test_package.py
+
+      - name: Run Final System Tests (Day 45)
+        run: python day45_final_project_ai_system/test_final_app.py

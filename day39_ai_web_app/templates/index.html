@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 39 — AI Prediction Web App</title>
+  <style>
+    :root { --bg: #070b14; --card: #0f172a; --surface: #020617; --border: rgba(148,163,184,0.16); --text: #f1f5f9; --muted: #94a3b8; --accent: #3b82f6; --accent2: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at 10% 0%, rgba(59,130,246,0.18), transparent 40%), radial-gradient(circle at 90% 10%, rgba(16,185,129,0.14), transparent 36%), var(--bg); color: var(--text); padding: 26px 18px 60px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .pill { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(59,130,246,0.18); color: #93c5fd; margin-bottom: 6px; }
+    h1 { font-size: 1.95rem; }
+    header p { color: var(--muted); font-size: 0.9rem; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab { padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab.active { background: linear-gradient(135deg, var(--accent), #6366f1); color: #fff; border-color: transparent; }
+    .layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 12px; }
+    input, textarea, select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.92rem; }
+    textarea { width: 100%; height: 100px; resize: vertical; }
+    button.go { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 800; font-size: 0.95rem; cursor: pointer; margin-top: 6px; }
+    .result-box { margin-top: 18px; padding: 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
+    .big { font-size: 2rem; font-weight: 800; margin: 6px 0; }
+    .ok { color: #34d399; }
+    .bad { color: #f87171; }
+    .bar-bg { height: 12px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; margin-top: 10px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; background: linear-gradient(90deg, #3b82f6, #10b981); }
+    .bar-fill.danger { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .hist-item { padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); margin-top: 10px; font-size: 0.83rem; }
+    .hist-top { display: flex; justify-content: space-between; color: #93c5fd; font-weight: 700; margin-bottom: 3px; }
+    .hist-top span:last-child { color: var(--muted); font-weight: 400; }
+    .acc-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .acc-chip { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; font-size: 0.8rem; color: var(--muted); }
+    .acc-chip strong { color: #34d399; display: block; font-size: 1rem; }
+    @media (max-width: 820px) { .layout, .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="pill">DAY 39 • FULL-STACK ML WEB APP</span>
+        <h1>Smart AI Predictor Studio</h1>
+        <p>Real scikit-learn models seamlessly connected to a live multi-tab interface.</p>
+      </div>
+      <div class="acc-row">
+        <div class="acc-chip">House R²<strong>{{ (metrics.house_price_r2*100)|round(1) }}%</strong></div>
+        <div class="acc-chip">Student Acc<strong>{{ (metrics.student_result_accuracy*100)|round(1) }}%</strong></div>
+        <div class="acc-chip">Spam Acc<strong>{{ (metrics.spam_detector_accuracy*100)|round(1) }}%</strong></div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-t="house">🏠 House Price</button>
+      <button class="tab" data-t="student">🎓 Student Pass/Fail</button>
+      <button class="tab" data-t="spam">🛡️ Spam Detector</button>
+    </div>
+
+    <div class="layout">
+      <div class="card">
+        <div class="panel active" id="p-house">
+          <div class="grid2">
+            <label>Area (sq.ft)<input type="number" id="h_sqft" value="1650" /></label>
+            <label>Bedrooms<input type="number" id="h_beds" value="3" min="1" max="6" /></label>
+            <label>Bathrooms<input type="number" id="h_baths" value="2" min="1" max="5" /></label>
+            <label>Property Age (yrs)<input type="number" id="h_age" value="5" min="0" max="40" /></label>
+          </div>
+          <label>Location Quality Score (1–10)<input type="number" id="h_loc" value="8" min="1" max="10" step="0.5" /></label>
+          <button class="go" onclick="runHouse()">Predict Property Value</button>
+          <div class="result-box" id="r-house"><span style="color:var(--muted);">Enter values and click Predict.</span></div>
+        </div>
+
+        <div class="panel" id="p-student">
+          <div class="grid2">
+            <label>Study Hours / Day<input type="number" id="s_hours" value="6" step="0.5" min="0" max="16" /></label>
+            <label>Attendance (%)<input type="number" id="s_att" value="86" min="0" max="100" /></label>
+            <label>Previous Score (%)<input type="number" id="s_prev" value="74" min="0" max="100" /></label>
+            <label>Assignments Done (0–10)<input type="number" id="s_asg" value="8" min="0" max="10" /></label>
+          </div>
+          <button class="go" onclick="runStudent()">Predict Student Result</button>
+          <div class="result-box" id="r-student"><span style="color:var(--muted);">Enter metrics and click Predict.</span></div>
+        </div>
+
+        <div class="panel" id="p-spam">
+          <label>Email or SMS Text
+            <textarea id="sp_text" placeholder="Paste any email or SMS message...">Congratulations! You won a FREE lottery prize! Click link to claim cash now.</textarea>
+          </label>
+          <button class="go" onclick="runSpam()">Scan Message with NLP</button>
+          <div class="result-box" id="r-spam"><span style="color:var(--muted);">Paste a message to classify as SPAM or SAFE.</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:4px;">Prediction History</h3>
+        <p style="font-size:0.82rem;color:var(--muted);">Recent inferences served by Flask models</p>
+        <div id="histList"><div class="hist-item" style="color:var(--muted);">No predictions yet — run any model!</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("p-" + btn.dataset.t).classList.add("active");
+      };
+    });
+
+    function renderHistory(items) {
+      const box = document.getElementById("histList");
+      if (!items || !items.length) return;
+      box.innerHTML = items.map(h => `
+        <div class="hist-item">
+          <div class="hist-top"><span>${h.type}</span><span>${h.time}</span></div>
+          <div>${h.input} → <strong>${h.output}</strong></div>
+        </div>`).join("");
+    }
+
+    async function runHouse() {
+      const res = await fetch("/predict/house", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sqft: +h_sqft.value, bedrooms: +h_beds.value, bathrooms: +h_baths.value, age: +h_age.value, location_score: +h_loc.value
+        })
+      });
+      const d = await res.json();
+      document.getElementById("r-house").innerHTML = `
+        <div style="font-size:0.8rem;color:var(--muted);">Estimated Market Value</div>
+        <div class="big ok">${d.formatted}</div>
+        <div style="font-size:0.84rem;color:#93c5fd;">Approx. ₹ ${d.price_per_sqft.toLocaleString()} / sq.ft</div>`;
+      renderHistory(d.history);
+    }
+
+    async function runStudent() {
+      const res = await fetch("/predict/student", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          study_hours: +s_hours.value, attendance: +s_att.value, prev_score: +s_prev.value, assignments: +s_asg.value
+        })
+      });
+      const d = await res.json();
+      document.getElementById("r-student").innerHTML = `
+        <div class="big ${d.passed ? 'ok' : 'bad'}">${d.label}</div>
+        <div style="font-size:0.86rem;">Pass Probability: <strong>${d.pass_pct}%</strong></div>
+        <div class="bar-bg"><div class="bar-fill ${d.passed ? '' : 'danger'}" style="width:${d.pass_pct}%"></div></div>`;
+      renderHistory(d.history);
+    }
+
+    async function runSpam() {
+      const res = await fetch("/predict/spam", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: sp_text.value })
+      });
+      const d = await res.json();
+      if (d.error) return;
+      document.getElementById("r-spam").innerHTML = `
+        <div class="big ${d.is_spam ? 'bad' : 'ok'}">${d.label}</div>
+        <div style="font-size:0.86rem;">Spam Risk: <strong>${d.spam_pct}%</strong> | Safe: <strong>${d.ham_pct}%</strong></div>
+        <div class="bar-bg"><div class="bar-fill ${d.is_spam ? 'danger' : ''}" style="width:${d.is_spam ? d.spam_pct : d.ham_pct}%"></div></div>`;
+      renderHistory(d.history);
+    }
+  </script>
+</body>
+</html>

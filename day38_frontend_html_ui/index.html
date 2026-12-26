@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 38 — AI Studio Frontend UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <strong>AI Studio UI</strong>
+      <small>Day 38 • Pure HTML / CSS / JS</small>
+    </div>
+    <nav>
+      <button class="tab-btn active" data-tab="predictor">Predictor UI</button>
+      <button class="tab-btn" data-tab="components">UI Kit</button>
+      <button class="theme-toggle" id="themeToggle">☀ / 🌙</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="chip">STANDALONE FRONTEND • NO SERVER NEEDED</span>
+      <h1>Modern Glassmorphic AI Interface</h1>
+      <p>Clean, responsive HTML/CSS/JS frontend template designed for connecting Machine Learning models with delightful user experiences.</p>
+    </section>
+
+    <section class="tab-panel active" id="tab-predictor">
+      <div class="grid-2">
+        <div class="glass-card">
+          <h2>Interactive Input Form</h2>
+          <p class="muted">Live validation, range sliders, and instant client-side preview.</p>
+
+          <form id="uiForm">
+            <label>House Area: <strong id="sqftVal">1600</strong> sq.ft
+              <input type="range" id="sqft" min="400" max="4000" step="50" value="1600" />
+            </label>
+            <div class="row-2">
+              <label>Bedrooms
+                <select id="beds">
+                  <option value="1">1 BHK</option>
+                  <option value="2">2 BHK</option>
+                  <option value="3" selected>3 BHK</option>
+                  <option value="4">4 BHK</option>
+                  <option value="5">5 BHK</option>
+                </select>
+              </label>
+              <label>Location Tier (1–10)
+                <input type="number" id="loc" min="1" max="10" step="0.5" value="8" />
+              </label>
+            </div>
+            <label>Property Age: <strong id="ageVal">5</strong> years
+              <input type="range" id="age" min="0" max="35" value="5" />
+            </label>
+            <button type="submit" class="primary-btn">Run UI Preview Estimate ✨</button>
+          </form>
+        </div>
+
+        <div class="glass-card result-card">
+          <span class="chip green">LIVE UI PREVIEW</span>
+          <div class="big-price" id="priceOut">₹ 136.4 Lakhs</div>
+          <p class="muted" id="priceSub">Estimated from frontend simulator formula (Day 39 connects the real scikit-learn model!).</p>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Market Demand Score</span><strong id="demandPct">82%</strong></div>
+            <div class="progress-bar"><div class="progress-fill" id="demandBar" style="width:82%"></div></div>
+          </div>
+          <div class="feature-badges">
+            <span>✓ Responsive Grid</span>
+            <span>✓ Glassmorphism</span>
+            <span>✓ Dark / Light Mode</span>
+            <span>✓ Accessible Inputs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-components">
+      <div class="grid-3">
+        <div class="glass-card">
+          <h3>Buttons &amp; Actions</h3>
+          <div class="stack">
+            <button class="primary-btn">Primary Gradient</button>
+            <button class="outline-btn">Outline Action</button>
+            <button class="success-btn">Success / Verified</button>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h3>Status Badges</h3>
+          <div class="badge-wrap">
+            <span class="chip">Model Ready</span>
+            <span class="chip green">96.4% Accuracy</span>
+            <span class="chip amber">Training...</span>
+            <span class="chip red">Alert</span>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h3>KPI Metric Card</h3>
+          <div class="kpi">
+            <span>Predictions Served</span>
+            <strong>12,480</strong>
+            <small class="pos">▲ +18.4% this week</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

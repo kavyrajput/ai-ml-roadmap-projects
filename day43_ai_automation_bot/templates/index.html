@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 43 — AI Automation Bot</title>
+  <style>
+    :root { --bg: #070b14; --card: #0f172a; --surface: #020617; --border: rgba(148,163,184,0.16); --text: #f1f5f9; --muted: #94a3b8; --accent: #f59e0b; --accent2: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at 12% 10%, rgba(245,158,11,0.16), transparent 36%), var(--bg); color: var(--text); padding: 28px 20px 60px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .pill { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); margin-bottom: 8px; }
+    h1 { font-size: 2rem; margin-bottom: 6px; }
+    p.sub { color: var(--muted); margin-bottom: 24px; }
+    .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .bot-btn {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      text-align: left; color: var(--text); cursor: pointer; transition: border-color 0.2s, transform 0.2s;
+    }
+    .bot-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .bot-btn strong { display: block; font-size: 1rem; margin-bottom: 4px; color: #fbbf24; }
+    .bot-btn span { font-size: 0.82rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    textarea { width: 100%; height: 180px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 12px; font-size: 0.85rem; }
+    pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; color: #6ee7b7; font-family: Consolas, monospace; font-size: 0.82rem; min-height: 240px; overflow-x: auto; white-space: pre-wrap; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="pill">DAY 43 • AI AUTOMATION BOT</span>
+    <h1>Workflow Automation Control Panel</h1>
+    <p class="sub">Trigger real automated Python scripts for CSV reporting, batch sentiment/spam scanning, file classification &amp; executive digests.</p>
+
+    <div class="actions">
+      <button class="bot-btn" onclick="runTask('/api/run/csv', 'CSV Auto-Report')"><strong>📊 Analyze Sales CSV</strong><span>Auto stats, min/max &amp; missing value check</span></button>
+      <button class="bot-btn" onclick="runTextScan()"><strong>🔍 Batch Text Scanner</strong><span>Sentiment + spam flag on multiple messages</span></button>
+      <button class="bot-btn" onclick="runTask('/api/run/files', 'File Organizer Plan')"><strong>🗂️ File Classifier Plan</strong><span>Safe preview sorting by file extension</span></button>
+      <button class="bot-btn" onclick="runTask('/api/run/digest', 'Executive Digest')"><strong>⚡ Full Auto Digest</strong><span>Runs all bots &amp; summarizes results</span></button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Custom Batch Input (Optional)</h2>
+        <textarea id="batchInput" placeholder="Leave empty to scan sample_data/feedback_messages.txt, or paste one message per line..."></textarea>
+      </div>
+      <div class="card">
+        <h2>Live Automation Log — <span id="taskTitle" style="color:#fbbf24;">Idle</span></h2>
+        <pre id="out">Click any automation bot card above to run it!</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const out = document.getElementById("out");
+    const title = document.getElementById("taskTitle");
+    async function runTask(url, label, body = {}) {
+      title.textContent = label + " (Running...)";
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await res.json();
+      title.textContent = label + " ✓ Done";
+      out.textContent = data.digest ? data.digest : JSON.stringify(data, null, 2);
+    }
+    function runTextScan() {
+      runTask("/api/run/text", "Batch Text Scanner", { text: document.getElementById("batchInput").value });
+    }
+  </script>
+</body>
+</html>

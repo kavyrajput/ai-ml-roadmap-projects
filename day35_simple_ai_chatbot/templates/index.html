@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 35 — Nova AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">N</div>
+        <div>
+          <h1>Nova AI</h1>
+          <span>Day 35 • NLP Chatbot</span>
+        </div>
+      </div>
+
+      <button class="new-chat-btn" id="clearChatBtn">+ New Conversation</button>
+
+      <div class="sidebar-section">
+        <h3>Try Quick Prompts</h3>
+        <div class="prompt-list" id="quickPrompts">
+          <button data-q="What is Machine Learning?">What is Machine Learning?</button>
+          <button data-q="How does this chatbot work?">How does this chatbot work?</button>
+          <button data-q="Explain Flask basics">Explain Flask basics</button>
+          <button data-q="Tell me about Days 35 to 45 roadmap">Days 35–45 roadmap</button>
+          <button data-q="calc (245 * 18) + 340">Solve (245 × 18) + 340</button>
+          <button data-q="Tell me a coding joke">Tell me a coding joke</button>
+          <button data-q="Kaise ho bhai?">Kaise ho bhai?</button>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stat-row"><span>Engine</span><strong>TF-IDF + Cosine</strong></div>
+        <div class="stat-row"><span>Messages</span><strong id="msgCount">1</strong></div>
+        <div class="stat-row"><span>Last Intent</span><strong id="lastIntent">greeting</strong></div>
+        <div class="stat-row"><span>Mode</span><strong class="online">● Offline Ready</strong></div>
+      </div>
+    </aside>
+
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div>
+          <h2>Nova — Intelligent Assistant</h2>
+          <p>Local scikit-learn intent classifier • Zero external API required</p>
+        </div>
+        <div class="header-actions">
+          <button id="exportBtn" title="Export chat transcript">Export</button>
+          <button id="themeBtn" title="Toggle theme">Theme</button>
+        </div>
+      </header>
+
+      <section class="messages" id="messages">
+        <div class="msg bot">
+          <div class="avatar">N</div>
+          <div class="bubble">
+            <div class="text">Hello! I'm <strong>Nova</strong>, your Day 35 AI Chatbot built with Python, Flask, TF-IDF &amp; Cosine Similarity. Ask me about AI/ML, Flask, GitHub, math calculations, or the 45-Day Roadmap!</div>
+            <div class="meta"><span>intent: greeting</span><span>confidence: 100%</span></div>
+          </div>
+        </div>
+      </section>
+
+      <form class="composer" id="chatForm">
+        <input type="text" id="userInput" placeholder="Ask Nova anything (e.g. 'what is NLP?' or '45 * 12')..." autocomplete="off" />
+        <button type="submit" id="sendBtn">Send ➤</button>
+      </form>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
