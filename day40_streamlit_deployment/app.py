@@ -40,14 +40,87 @@ st.markdown("""
 @st.cache_resource
 def load_assets():
     models_dir = ROOT.parent / "day37_ml_prediction_api" / "models"
-    if not (models_dir / "house_price_model.joblib").exists():
-        from train_model import train_and_save_all
-        train_and_save_all()
-    house = joblib.load(models_dir / "house_price_model.joblib")
-    student = joblib.load(models_dir / "student_result_model.joblib")
-    spam = joblib.load(models_dir / "spam_detector_model.joblib")
-    metrics = json.loads((models_dir / "metrics.json").read_text(encoding="utf-8"))
-    return house, student, spam, metrics
+    try:
+        if not (models_dir / "house_price_model.joblib").exists():
+            raise FileNotFoundError("Models missing")
+        house = joblib.load(models_dir / "house_price_model.joblib")
+        student = joblib.load(models_dir / "student_result_model.joblib")
+        spam = joblib.load(models_dir / "spam_detector_model.joblib")
+        metrics = json.loads((models_dir / "metrics.json").read_text(encoding="utf-8"))
+        return house, student, spam, metrics
+    except Exception:
+        # Handle Python / scikit-learn version mismatch gracefully (e.g. Streamlit Cloud)
+        try:
+            from train_model import train_and_save_all
+            train_and_save_all()
+            house = joblib.load(models_dir / "house_price_model.joblib")
+            student = joblib.load(models_dir / "student_result_model.joblib")
+            spam = joblib.load(models_dir / "spam_detector_model.joblib")
+            metrics = json.loads((models_dir / "metrics.json").read_text(encoding="utf-8"))
+            return house, student, spam, metrics
+        except Exception:
+            # In-memory fallback for read-only cloud containers
+            from sklearn.ensemble import RandomForestRegressor
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            from sklearn.linear_model import LogisticRegression
+            from sklearn.metrics import accuracy_score, r2_score
+            from sklearn.model_selection import train_test_split
+            from sklearn.naive_bayes import MultinomialNB
+            from sklearn.pipeline import Pipeline
+
+            rng = np.random.default_rng(42)
+            n = 600
+            sqft = rng.uniform(450, 3800, n)
+            bedrooms = rng.integers(1, 6, n)
+            bathrooms = np.clip(bedrooms - rng.integers(0, 2, n), 1, 5)
+            age = rng.integers(0, 35, n)
+            loc = rng.uniform(2, 10, n)
+            price = np.clip(0.042 * sqft + 7.5 * bedrooms + 4.2 * bathrooms - 0.75 * age + 6.8 * loc + rng.normal(0, 6.0, n), 12.0, None)
+            Xh = np.column_stack([sqft, bedrooms, bathrooms, age, loc])
+            Xh_tr, Xh_te, yh_tr, yh_te = train_test_split(Xh, price, test_size=0.2, random_state=42)
+            house = RandomForestRegressor(n_estimators=80, random_state=42).fit(Xh_tr, yh_tr)
+
+            m = 500
+            sh = rng.uniform(0.5, 12, m)
+            att = rng.uniform(35, 100, m)
+            ps = rng.uniform(25, 98, m)
+            asg = rng.integers(0, 11, m)
+            passed = (0.75 * sh + 0.08 * att + 0.06 * ps + 0.45 * asg - 12.8 + rng.normal(0, 0.9, m) > 0).astype(int)
+            Xs = np.column_stack([sh, att, ps, asg])
+            Xs_tr, Xs_te, ys_tr, ys_te = train_test_split(Xs, passed, test_size=0.2, random_state=42)
+            student = LogisticRegression(random_state=42).fit(Xs_tr, ys_tr)
+
+            spam_samples = [
+                "Congratulations you won a free lottery prize claim now",
+                "Win cash reward instantly click this urgent link",
+                "FREE gift card worth 500 dollars act now limited offer",
+                "Claim your bonus prize money verify bank account today",
+                "Urgent your account is suspended click here immediately",
+                "Earn 5000 per day working from home guaranteed income",
+                "Limited time offer free iPhone winner click link",
+                "Double your bitcoin investment in 24 hours guaranteed profit",
+            ] * 5
+            ham_samples = [
+                "Hey are we still meeting for lunch at 1 pm tomorrow",
+                "Please review the attached project report before Friday",
+                "Reminder our team standup call starts in 15 minutes",
+                "Can you send me the Python notebook from yesterday lecture",
+                "Here are the meeting notes and action items from today",
+                "Thanks for helping debug the Flask API endpoint earlier",
+                "I pushed the updated model code to the main GitHub branch",
+                "The dataset cleaning script finished without any errors",
+            ] * 5
+            texts = spam_samples + ham_samples
+            labels = [1] * len(spam_samples) + [0] * len(ham_samples)
+            Xt_tr, Xt_te, yt_tr, yt_te = train_test_split(texts, labels, test_size=0.25, random_state=42, stratify=labels)
+            spam = Pipeline([("tfidf", TfidfVectorizer(ngram_range=(1, 2), stop_words="english")), ("nb", MultinomialNB())]).fit(Xt_tr, yt_tr)
+
+            metrics = {
+                "house_price_r2": round(float(r2_score(yh_te, house.predict(Xh_te))), 4),
+                "student_result_accuracy": round(float(accuracy_score(ys_te, student.predict(Xs_te))), 4),
+                "spam_detector_accuracy": round(float(accuracy_score(yt_te, spam.predict(Xt_te))), 4),
+            }
+            return house, student, spam, metrics
 
 
 house_model, student_model, spam_model, metrics = load_assets()
